@@ -1,12 +1,12 @@
 name: rcu
 version: 0.1.0
-spec: '0.1'
+spec: '0.3'
 kind: ip
 lang: bsv
 identity:
   slug: rcu-tapeout-bsv
   display_name: Reset and clock unit
-  summary: Gating, dividers and reset sequencing in one module.
+  summary: Gating, dividers, reset sequencing, clock failure detector and KEY write lock in one module.
   category: peripheral
   subcategories:
   - clock
@@ -21,6 +21,11 @@ contract:
     shape: flat
     aw: 8
     dw: 32
+  irq:
+  - name: irq
+    kind: level
+    when:
+      cfd: true
 params:
   domains:
     type: int
@@ -32,13 +37,22 @@ features:
   pll:
     type: bool
     default: false
-    area:
-      points:
-        '2': 160.44
-        '4': 64.96
-        '8': 244.72
-        '16': 219.8
-      per: domains
+  cfd:
+    type: bool
+    default: false
+  lock:
+    type: bool
+    default: false
+test:
+  unused:
+  - irq_clr
+  - irq_set
+  - key
+  extra:
+  - domains: 4
+    pll: true
+    cfd: true
+    lock: true
 emit:
 - kind: bsv
   package: Rcu
@@ -51,64 +65,12 @@ emit:
     type: RcuPins
     targs:
     - domains
+  - name: cfd
+    type: RcuCfdPins
+    when:
+      cfd: true
 - kind: verilog-flat
   bus: apb4
 deps:
   hwcore: ^0.1
   amba: ^0.1
-area:
-  base:
-    points:
-      '2': 654.08
-      '4': 1349.88
-      '8': 2450.0
-      '16': 5103.28
-    per: domains
-  margin: 0.0331
-  model: points-additive
-  error:
-    bound: 0.073
-    sign: over
-    note: parameter curves stored as measured points, features added on top, 
-      then lifted by 0.0331 so that no untested combination predicts under; the 
-      worst came in 2.81 percent under before the lift
-  measured:
-  - at:
-      domains: 2
-      pll: false
-    um2: 654.08
-  - at:
-      domains: 4
-      pll: false
-    um2: 1349.88
-  - at:
-      domains: 8
-      pll: false
-    um2: 2450.0
-  - at:
-      domains: 16
-      pll: false
-    um2: 5103.28
-  - at:
-      domains: 2
-      pll: true
-    um2: 814.52
-  - at:
-      domains: 4
-      pll: true
-    um2: 1414.84
-  - at:
-      domains: 8
-      pll: true
-    um2: 2694.72
-  - at:
-      domains: 16
-      pll: true
-    um2: 5323.08
-  corner:
-    tool: ecc
-    pdk: ics55
-    freq_mhz: 100
-    measured: '2026-09-11'
-    toolchain: bsc 2026.01 · yosys 0.68+195 · ecc 0.1.0a11
-    gen_digest: sha256:fb315398636742b0

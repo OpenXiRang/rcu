@@ -25,3 +25,59 @@ regs:
       - { name: mult, bits: "6:0",  sw: rw, hw: r, reset: 1 }
       - { name: divr, bits: "13:8", sw: rw, hw: r, reset: 1 }
       - { name: lock, bits: "31:31", sw: r, hw: w, volatile: true }
+  - name: cfd_cfg
+    offset: 0x64
+    desc: clock failure detector configuration
+    feature: cfd
+    fields:
+      - { name: en, bits: "0:0", sw: rw, hw: r, reset: 0 }
+      - { name: thresh, bits: "15:8", sw: rw, hw: r, reset: 16 }
+  - name: cfd_sts
+    offset: 0x68
+    desc: clock failure detector status
+    feature: cfd
+    fields:
+      - { name: fail, bits: "0:0", sw: rw, onwrite: woclr, hw: r, hwset: true, stickybit: true, reset: 0 }
+      - { name: clk_sel, bits: "1:1", sw: r, hw: w, volatile: true }
+  - name: key
+    offset: 0x70
+    desc: write lock key (0x5243554B unlocks)
+    feature: lock
+    fields: [ { name: val, width: 32, sw: w, hw: r, reset: 0 } ]
+  - name: lock_sts
+    offset: 0x74
+    desc: write lock status
+    feature: lock
+    fields: [ { name: locked, bits: "0:0", sw: r, hw: w, volatile: true } ]
+  - name: irq_raw
+    offset: 0x80
+    desc: raw interrupt status (bit 0 pll_chg, bit 1 cfd_fail)
+    fields: [ { name: val, bits: "1:0", sw: r, hw: w, volatile: true } ]
+  - name: irq_en
+    offset: 0x84
+    desc: interrupt enable mask
+    fields: [ { name: val, bits: "1:0", sw: rw, hw: r, reset: 0 } ]
+  - name: irq_sts
+    offset: 0x88
+    desc: masked interrupt status
+    fields: [ { name: val, bits: "1:0", sw: r, hw: w, volatile: true } ]
+  - name: irq_clr
+    offset: 0x8C
+    desc: write 1 to clear interrupt status
+    fields: [ { name: val, bits: "1:0", sw: w, hw: r, reset: 0 } ]
+  - name: irq_set
+    offset: 0x90
+    desc: write 1 to inject software interrupt
+    fields: [ { name: val, bits: "1:0", sw: w, hw: r, reset: 0 } ]
+  - name: arch_id
+    offset: 0xF4
+    desc: architecture identifier
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+  - name: cap
+    offset: 0xF8
+    desc: hardware capability mask
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+  - name: version
+    offset: 0xFC
+    desc: IP revision identifier
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
